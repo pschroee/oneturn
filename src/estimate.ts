@@ -1,8 +1,8 @@
 /** Combines network, statistics and geometry into the final measurements. */
-import { circumferences, extreme, fold, mean, median, missingSides, type Profile, type Stance } from './geometry'
+import { circumferences, extreme, mean, median, missingSides, type Profile, type Stance } from './geometry'
 import type { Clothing, Key, Person, Source, Values } from './measurements'
 import { stature, type Network } from './network'
-import { medianEdges } from './outline'
+import { medianEdges, viewOf, VIEWS } from './outline'
 import statureModel from './stature.json'
 
 /** Outer arm length minus the distance between the joints */
@@ -95,12 +95,14 @@ export function estimate(profiles: Profile[], stances: Stance[], person: Person,
   const bad = implausible(raw, H), good = (k: Key) => Number.isFinite(raw[k]) && !bad.has(k) ? raw[k] : undefined
 
   // Network: learned from photos and from bodies with garment measurements. Loose clothing hides the body, then only stature counts.
-  const view = (matches: (angle: number) => boolean) => {
-    const list = profiles.filter(p => p.edges && matches(p.angle)).map(p => p.edges!)
+  const views = VIEWS.map((_, v) => {
+    const list = profiles.filter(p => p.edges && viewOf(p.angle) === v).map(p => p.edges!)
     return list.length ? medianEdges(list) : null
-  }
-  const front = view(a => Math.abs(a) < 12) ?? view(a => Math.abs(a) > 168), side = view(a => fold(a) > 78)
-  const visible = tight && !!front && !!side, e = visible ? network.fromSilhouette(front, side, person) : network.fromStature(person)
+  })
+  // The back shows the same outline as the front
+  views[0] ??= (back => back.length ? medianEdges(back) : null)(profiles.filter(p => p.edges && Math.abs(p.angle) > 168).map(p => p.edges!))
+  const [front, , side] = views, visible = tight && !!front && !!side
+  const e = visible ? network.fromSilhouette(views, person) : network.fromStature(person)
   const source = visible ? 'camera' : 'estimate'
   for (const k of ['bust', 'waist', 'belly', 'hip', 'thigh', 'knee', 'calf', 'ankle', 'upper_arm', 'wrist', 'neck', 'shoulder_width', 'inseam', 'underbust'] as const) {
     if (k === 'underbust' && person.male) continue   // irrelevant for menswear
@@ -111,7 +113,7 @@ export function estimate(profiles: Profile[], stances: Stance[], person: Person,
   }
 
   // Lengths: joints in the image and the usual length for this stature are two independent sources
-  const s = usual(person), arm = good('arm_length'), armLength = arm === undefined ? s('arm_length').cm : (arm + s('arm_length').cm) / 2
+  const s = usual({ ...person, weight: person.weight ?? e.weight.cm }), arm = good('arm_length'), armLength = arm === undefined ? s('arm_length').cm : (arm + s('arm_length').cm) / 2
   set('head', s('head').cm, s('head').error, 'estimate')
   set('arm_length', armLength, s('arm_length').error, arm === undefined ? 'estimate' : 'camera')
   // Not from the joints in the image: the tip of the elbow lies clearly below the centre of the joint

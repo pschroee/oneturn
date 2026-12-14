@@ -4,7 +4,7 @@
 
 **[Open the app](https://pschroee.github.io/oneturn/)** · [Deutsch](README.de.md)
 
-- **Easy:** enter height and weight, prop up the phone, turn once. The app tells you out loud what to do.
+- **Easy:** enter your height, prop up the phone, turn once. The app tells you out loud what to do.
 - **Private:** everything is calculated on your device. No picture and no measurement is stored or sent, and connections to other servers are blocked.
 - **Useful:** 23 measurements, each with its precision and definition. Copy them as text, download a PDF, or copy a message that an AI agent or pattern software can work with.
 - **Two languages:** English and German, for texts, voice and exports.
@@ -24,42 +24,39 @@ If something essential was not recorded, the app asks for that part once more by
 
 ## Accuracy
 
-The ± in the app means: for two out of three people the true value lies within it. All numbers below are from people the network had never seen, in cm.
+The ± in the app means: for two out of three people the true value lies within it. All numbers below are mean errors in cm for people the network had never seen.
 
-**Clean outlines:** mean error on 400 bodies held back from training. In brackets: 97% of people are below this.
+**As the app sees them:** 317 body scans, rendered with varied cameras, light and surroundings and sent through the app's own person detection. In brackets: 97% are below this.
 
-| | Women | Men |
-|---|---|---|
-| Bust / chest | 1.8 (5.3) | 1.5 (4.0) |
-| Waist | 0.7 (2.3) | 0.8 (2.2) |
-| Waist at navel | 0.7 (2.2) | 0.8 (2.3) |
-| Hips | 0.6 (1.7) | 0.8 (2.3) |
-| Thigh | 1.2 | 0.9 |
-| Inseam | 1.0 | 1.2 |
+| | Height only | Height and weight | Weight 5 kg too high |
+|---|---|---|---|
+| Bust / chest | 2.2 (6.8) | 2.0 (6.7) | 2.1 (6.5) |
+| Waist | 1.1 (4.1) | 0.9 (3.0) | 1.2 (3.8) |
+| Waist at navel | 1.1 (3.7) | 0.9 (3.0) | 1.2 (3.4) |
+| Hips | 1.2 (3.5) | 1.0 (3.3) | 1.2 (3.3) |
+| Thigh | 1.4 (3.8) | 1.3 (3.4) | 1.4 (3.7) |
 
-**Real photos:** mean error on the BodyM test sets, after removing a fixed offset, because that dataset defines its measurements differently.
+**Real photos:** the BodyM test sets, front and side only, after removing a fixed offset, because that dataset defines its measurements differently. In everyday surroundings some people probably wore normal clothes.
 
-| | Laboratory | Everyday surroundings |
-|---|---|---|
-| Bust / chest | 2.0 | 2.7 |
-| Waist at navel | 1.7 | 2.9 |
-| Hips | 1.2 | 1.8 |
+| | Laboratory, height only | with weight | Everyday, height only | with weight |
+|---|---|---|---|---|
+| Bust / chest | 2.4 | 2.4 | 3.3 | 2.9 |
+| Waist at navel | 2.0 | 1.8 | 3.4 | 3.0 |
+| Hips | 1.6 | 1.6 | 2.6 | 2.2 |
 
-For comparison: two trained people with a tape measure differ by roughly 1.5 cm at waist and hips ([WHO](https://iris.who.int/server/api/core/bitstreams/ca408ade-05c9-4b7c-8967-6ee5b5e0ccd8/content)).
+For comparison, repeated tape measurements scatter by 2 to 3.5 cm when people measure their own waist and hips, and by 1 to 1.5 cm with trained staff ([study](https://pmc.ncbi.nlm.nih.gov/articles/PMC10495406/)). All experiments and the plan are in [docs/accuracy.md](docs/accuracy.md).
 
 **What is not proven yet:** there is no larger comparison of the finished app on real phones with a tape measure. Before cutting a close-fitting garment, sew a test garment or check bust, waist and hips. If you compare your own values, an issue with the differences (no pictures, no personal data) is very welcome.
-
-Weight matters: entering 1 kg too much adds roughly half a centimetre to the circumferences.
 
 ## How it works
 
 1. **Outline:** [MediaPipe](https://github.com/google-ai-edge/mediapipe) finds joints and silhouette in every video frame. Your height sets the scale, the motion sensor corrects a tilted phone.
-2. **Network:** the left and right edges of the outline from the front and from the side, together with height, weight and sex, go into five small neural networks (1.5 MB, `src/network.ts`, no library needed).
+2. **Network:** the edges of the outline from the front, the side and two oblique directions, together with height, sex and optionally weight, go into four small neural networks (`src/network.ts`, 2.4 MB, no library needed). They have learned from outlines drawn by the same person detection the app uses.
 3. **Tape measure:** body scans and tape measures differ systematically, for example at the hips. A fixed offset derived from over 20,000 people measured by hand corrects this.
 4. **Independent check:** from the whole turn, the app also calculates circumferences by pure geometry (circumference = π × mean width, Cauchy). If both disagree strongly, the ± grows.
 5. **Lengths and head:** partly from the joints, partly from the usual proportions for this height, weight and sex. Marked as an estimate where the camera does not see them.
 
-In normal or loose clothing only height, weight and sex count, and the app says so.
+In normal or loose clothing only height, weight and sex count, so the weight is mandatory there, and the app says so.
 
 ## For AI agents and pattern software
 

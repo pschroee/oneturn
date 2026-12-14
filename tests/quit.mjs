@@ -30,7 +30,6 @@ for (const [name, leave] of Object.entries(exits)) for (const phase of ['loading
   await page.goto('about:blank')
   await page.goto(server.resolvedUrls.local[0])
   await page.fill('[name=height]', '172')
-  await page.fill('[name=weight]', '70')
   await page.click('[data-test=guide]')
   await page.click('[data-test=camera]')
   await page.waitForSelector(`[data-phase=${phase}]`)

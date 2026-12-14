@@ -62,4 +62,10 @@ export function edges(f: Frame, scale: Scale, mirror: boolean): number[] | null 
   return Array.from(sum, (v, i) => v / (count[i % ROWS] || 1))
 }
 
+/** Directions the network looks at. Left and right views are mirrored onto each other. */
+export const VIEWS = [0, 45, 90, 135]
+const VIEW_WIDTH = 12
+/** Index of the view a frame belongs to, 4 for the back, -1 if it lies in between. angle: -180…180 */
+export const viewOf = (angle: number) => (Math.abs(angle) > 168 ? 4 : VIEWS.findIndex(v => Math.abs(Math.abs(angle) - v) < VIEW_WIDTH))
+
 export const medianEdges = (list: number[][]) => list[0].map((_, i) => median(list.map(e => e[i])))

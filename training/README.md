@@ -33,13 +33,15 @@ Only the fits of the NOMO scans are on Zenodo, not the scans themselves.
    circumferences of every NOMO body. Slow (about 4,000 bodies).
 2. `bodies.py measurements <mat-dir> <nomo-dir>/measurements.csv`: the NOMO garment measurements as one table.
    `train.py` reads `bodies.npz` and `measurements.csv` from the NOMO folder, so put both there.
-3. `train.py <bodym-dir> <work-dir> <nomo-dir> <epochs> <seeds>`: trains the network and writes
-   `combined.pt` (the nets), `errors.json` and `nomo_errors.npy` into the work folder. It also caches the edges
-   of the BodyM photos there (`*_edges.npz`).
-4. `export.py <work-dir>/combined.pt <work-dir>/errors.json [output-root]`: writes `src/network-data/edges.json`,
-   `edges.bin` and `tests/network-sample.json` below the output root (default: current folder).
-5. `stature.py <ansur-dir>`: writes `src/stature.json`.
-6. Avatar model, needs FashionCraft installed (set `FASHIONCRAFT_CLI` if the command line tool is not at its
+3. `split.py <nomo-dir>`: holds back 400 bodies for testing (`names.json`).
+4. `node training/gap.mjs <nomo-dir>/nicp.zip <nomo-dir>/names.json <nomo-dir>/app0.jsonl`: sends every body through the app's
+   own person detection, four views each, with varied cameras, light and surroundings. Needs `npm install` and Chrome,
+   takes about an hour. Can run in parallel: append `<part> <parts>` and write to `app0.jsonl`, `app1.jsonl`, ...
+5. `train.py <bodym-dir> <work-dir> <nomo-dir> 100 4 none` and the same with `4` instead of `none`: trains the network for
+   height only (`height_only.pt`) and the one for height and an imprecise weight (`weighed.pt`).
+6. `export.py <work-dir>`: writes `src/network-data/` and `tests/network-sample.json`.
+7. `stature.py <ansur-dir>`: writes `src/stature.json`.
+8. Avatar model, needs FashionCraft installed (set `FASHIONCRAFT_CLI` if the command line tool is not at its
    default macOS path):
    1. `avatar_sample.py <work-dir> <count per sex>`: builds random avatars and measures them (`avatars.npz`).
    2. `avatar_fit.py <work-dir>`: fits slider to centimetres, writes `src/avatar.json`.

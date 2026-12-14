@@ -21,8 +21,8 @@ export function App() {
   const [clothing, setClothing] = useState<Clothing>('tight')
   const [device, setDevice] = useState<Device>(() => matchMedia('(pointer: fine)').matches ? 'laptop' : 'phone')
   const tilt = useRef<number | null>(null), listening = useRef(false)
-  const person: Person = { height: parseHeight(height), weight: parseNumber(weight), male }
-  const valid = person.height >= 80 && person.height <= 220 && person.weight >= 20 && person.weight <= 300
+  const person: Person = { height: parseHeight(height), weight: parseNumber(weight) || undefined, male }
+  const valid = person.height >= 80 && person.height <= 220 && (person.weight ? person.weight >= 20 && person.weight <= 300 : clothing === 'tight')
 
   useEffect(() => {
     document.documentElement.lang = language
@@ -98,8 +98,8 @@ export function App() {
             <input name="height" inputMode="decimal" value={height} onChange={e => setHeight(e.target.value)} placeholder="170" required />
             <small>{t.heightHint}</small>
           </label>
-          <label>{t.weight}
-            <input name="weight" inputMode="decimal" value={weight} onChange={e => setWeight(e.target.value)} placeholder="70" required />
+          <label>{clothing === 'tight' ? t.weightOptional : t.weight}
+            <input name="weight" inputMode="decimal" value={weight} onChange={e => setWeight(e.target.value)} placeholder="70" required={clothing !== 'tight'} />
             <small>{t.weightHint}</small>
           </label>
           <fieldset className="inline">

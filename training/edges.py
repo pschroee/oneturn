@@ -12,7 +12,7 @@ height and measured from the body axis:
   1. distance from the axis to the right edge of that run
   2. sum of all runs close to the axis
   3. sum of all runs
-The same rules are implemented in the browser app (src/silhouette.ts). Keep both in sync.
+The same rules are implemented in the browser app (src/outline.ts). Keep both in sync.
 """
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -25,6 +25,7 @@ import torch.nn.functional as F
 from PIL import Image
 
 ROWS = 120  # rows per view
+VIEWS = 4  # front, oblique from the front, side, oblique from the back, in this order: 0, 90, 45, 135 degrees
 BODYM_TARGETS = ['chest', 'waist', 'hip', 'thigh', 'calf', 'ankle', 'bicep', 'forearm', 'wrist', 'arm-length',
                  'leg-length', 'shoulder-breadth', 'shoulder-to-crotch']
 
@@ -142,21 +143,22 @@ def stature_features(table):
                             weight * male])
 
 
-class ConvNet(nn.Module):
-    """1D conv net over the 8 edge channels (front 4, side 4) plus 6 stature inputs.
+class Net(nn.Module):
+    """1D conv net over 16 edge channels (views at 0, 45, 90 and 135 degrees, 4 each) plus 6 stature inputs.
 
-    Layer names stem, down, res, norms, hidden and bodym_head are what export.py maps to a, b, c, n, f and g.
+    Two heads: BodyM scan measurements and NOMO tape-style measurements. The app uses the NOMO head.
     """
 
-    def __init__(self, width=48, outputs=len(BODYM_TARGETS)):
+    def __init__(self, nomo_outputs, width=48):
         super().__init__()
-        self.stem = nn.Conv1d(8, width, 7, padding=3)
+        self.stem = nn.Conv1d(4 * VIEWS, width, 7, padding=3)
         self.down = nn.ModuleList(nn.Conv1d(width, width, 5, stride=2, padding=2) for _ in range(3))
         self.res = nn.ModuleList(nn.Conv1d(width, width, 3, padding=1) for _ in range(3))
         self.norms = nn.ModuleList(nn.BatchNorm1d(width) for _ in range(7))
         self.hidden = nn.Linear(width * 15 + 6, 128)
-        self.bodym_head = nn.Linear(134, outputs)
         self.dropout = nn.Dropout(.3)
+        self.bodym_head = nn.Linear(134, len(BODYM_TARGETS))
+        self.nomo_head = nn.Linear(134, nomo_outputs)
 
     def features(self, x, stature):
         """Shared trunk. Returns the 134 values (128 hidden + 6 stature inputs) that feed the heads."""
@@ -168,14 +170,15 @@ class ConvNet(nn.Module):
         return torch.cat([hidden, stature], 1)
 
     def forward(self, x, stature):
-        return self.bodym_head(self.features(x, stature))
+        features = self.features(x, stature)
+        return self.bodym_head(features), self.nomo_head(features)
 
 
 def perturb(x, strength):
-    """Training augmentation for another camera and another segmentation model.
+    """Training augmentation for another camera and another segmentation model, for a pair of views.
 
     Width and height squeezed, edge further out or in, uneven edge, person leaning, mirrored (front view only).
-    x has shape (batch, 8, ROWS). strength scales all noise. The order of the random draws is fixed.
+    x has shape (batch, 8, ROWS). strength scales all noise.
     """
     count, device = len(x), x.device
 
@@ -202,13 +205,11 @@ def perturb(x, strength):
     return torch.cat(views, 1)
 
 
-def handle_missing_view(x, raw):
-    """A view with cut-off feet is missing (NaN in raw). It is set to the average (0 after normalising).
+def handle_missing_views(x, raw):
+    """A view that was not recorded or has its feet cut off is missing (NaN in raw).
 
-    This way the network also learns to work from the other view alone. x is the normalised batch, raw the
-    batch before NaNs were removed. x is modified in place.
+    It is set to the average, which is 0 after normalising. x is the normalised batch, raw the batch before NaNs
+    were removed.
     """
-    missing = torch.isnan(raw[:, [0, 4], 0])
-    x[:, :4] *= ~missing[:, 0, None, None]
-    x[:, 4:] *= ~missing[:, 1, None, None]
-    return x
+    present = (~torch.isnan(raw[:, ::4, 0])).float()
+    return x * present.repeat_interleave(4, 1)[:, :, None]

@@ -1,6 +1,7 @@
 // Full run: renders a body with known measurements as a video and lets the app measure it through a fake camera.
 // --gap never shows one side: the app has to keep asking for it, so there is no result.
 // node tests/e2e.mjs --figure a --height 172 --weight 70 --build female [--tilt 6] [--loose 4] [--device helper|laptop] [--cpu] [--lang de] [--gap]
+// Without --weight the app measures from height and outline alone.
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { parseArgs } from 'node:util'
@@ -9,7 +10,7 @@ import { createServer } from 'vite'
 
 const text = { type: 'string' }, flag = { type: 'boolean', default: false }
 const { values: o } = parseArgs({ options: {
-  figure: { ...text, default: 'a' }, height: { ...text, default: '172' }, weight: { ...text, default: '70' }, build: { ...text, default: 'none' },
+  figure: { ...text, default: 'a' }, height: { ...text, default: '172' }, weight: { ...text, default: '' }, build: { ...text, default: 'none' },
   tilt: { ...text, default: '0' }, loose: { ...text, default: '0' }, device: { ...text, default: 'phone' }, lang: { ...text, default: 'en' }, cpu: flag, gap: flag,
 } })
 const laptop = o.device === 'laptop', helper = o.device === 'helper', OUT = 'tests/output', FPS = 15

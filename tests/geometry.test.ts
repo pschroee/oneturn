@@ -73,8 +73,8 @@ test('impossible values are recognised', () => {
 })
 
 test('every measurement is present and they agree with each other', () => {
-  for (const male of [true, false, undefined]) {
-    const v = run(turn(), 'tight', { ...MAN, male }).values
+  for (const male of [true, false, undefined]) for (const weight of [70, undefined]) {
+    const v = run(turn(), 'tight', { ...MAN, male, weight }).values
     expect(KEYS.filter(k => !v[k])).toEqual(male ? ['underbust'] : [])
     expect(Object.values(v).every(x => Number.isFinite(x.cm))).toBe(true)
     expect(Math.abs(v.waist_to_floor!.cm - v.inseam!.cm - v.rise!.cm)).toBeLessThanOrEqual(0.5)

@@ -46,14 +46,49 @@ Mean error in cm on people the network has never seen. "Clean" = 400 rendered bo
 
 The app switched between two methods depending on how clearly a waist was visible. Two measurements of the same person differed by 3 cm. Now a fixed share of body height (median of 1,457 men) is used, with a wider ±.
 
+### 3. Blending two bodies into a new one
+
+No gain (waist 1.48 without, 1.62 with blending, no weight given). Dropped.
+
+### 4. One network for all cases
+
+Worse than two specialised ones (hips 1.72 against 1.48 without weight, 1.49 against 1.12 with an imprecise weight). The app now carries one network for height only and one for height and weight.
+
+### 5. Outlines from the app's own person detection
+
+The network had learned from perfect silhouettes. The detection in the app draws them differently: at the hips from the side about 1.5 cm narrower, and with a lot of scatter. All 4,132 bodies were therefore rendered with varied cameras, light, skin and surroundings and sent through the detection (`training/gap.mjs`).
+
+Mean error on such outlines, no weight given, one network each:
+
+| Training | Bust | Waist | Navel | Hips |
+|---|---|---|---|---|
+| perfect silhouettes only | 3.0 | 2.2 | 2.4 | 2.3 |
+| plus app outlines, front and side | 2.7 | 1.8 | 1.9 | 1.9 |
+| plus oblique views at 45 and 135 degrees | 2.6 | 1.7 | 1.6 | 1.7 |
+| plus less artificial noise | 2.5 | 1.6 | 1.5 | 1.6 |
+| **final: all bodies, longer training, four networks** | **2.2** | **1.1** | **1.1** | **1.2** |
+
+The previously published network on the same outlines: 1.0 / 1.1 / 0.9 (waist, navel, hips) with the exact weight, but about 3 cm if the weight was 5 kg off. The new one reaches about the same from the height alone.
+
+**Checked for leaks:** 32 of the 400 test bodies have a near-identical twin among the training bodies. Without all suspicious ones (317 left) the errors are the same. The README quotes the numbers without them.
+
+### 6. Real photos from the web
+
+A small public sample with photos and tape measurements ([Unidata](https://huggingface.co/datasets/UniqueData/body-measurements-dataset), 19 adults, used locally only) is no fair test: nearly all wear loose clothes and the phone stands on the floor. It shows what happens when someone selects "underwear" but wears a T-shirt: 6.2 cm mean error at the waist, against 2.7 cm from height and weight alone (tested with the previous network).
+
+## Where it stands
+
+- Repeatability at home looks better than measuring oneself, but this has been tried with one person only.
+- On rendered bodies, waist, navel and hips are within the goal. On real photos they are not yet: 1.6 to 2.0 cm in the laboratory, 2.6 to 3.4 cm in everyday surroundings, height only, front and side view only.
+- The network needs no weight in underwear. An imprecise weight helps a little and does no harm.
+
 ## Plan
 
 | Step | Idea | Status |
 |---|---|---|
-| 1 | One network for all cases: weight known, wrong or missing | in training |
-| 2 | More bodies by blending two real ones of the same sex | in training |
-| 3 | Use oblique views of the turn, not only front and side | data being rendered |
-| 4 | Sharper outline: 3 mm of error at every edge already change a circumference by about 2 cm | research |
-| 5 | Compare with tape measurements of real people, then remove fixed offsets | needs volunteers |
+| 1 | Compare with careful tape measurements of real people in underwear, then remove fixed offsets | needs volunteers |
+| 2 | Sharper outline: 3 mm of error at every edge already change a circumference by about 2 cm. Candidates: RobustVideoMatting, MODNet | to be tested |
+| 3 | Detect loose clothing although "underwear" was selected, and warn | idea |
+| 4 | More real bodies: ask for access to 3DPatBody (299 people, scan and tape) and the NOMO photos with tape measurements | needs a request |
 
 A step is adopted only if it improves the results on people the network has never seen and does not make any of the important measurements clearly worse.

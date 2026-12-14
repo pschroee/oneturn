@@ -62,7 +62,7 @@ export function targets({ values: v, person }: Pick<Measurement, 'values' | 'per
     set('hip_height', v.waist_to_hip && v.waist_to_floor.cm - v.waist_to_hip.cm, 4)
     set('knee_height', v.waist_to_knee && v.waist_to_floor.cm - v.waist_to_knee.cm, 1.5)
   }
-  if (!shift) set('volume', person.weight / 1.01, 0.04 * person.weight)
+  if (!shift && person.weight) set('volume', person.weight / 1.01, 0.04 * person.weight)
   return all
 }
 

@@ -25,7 +25,8 @@ export type Clothing = 'tight' | 'normal' | 'loose'
 export interface Value { cm: number; source: Source; error?: number; check?: number }
 export type Values = Partial<Record<Key, Value>>
 
-export interface Person { height: number; weight: number; male?: boolean }
+/** weight: optional, the network also works without it */
+export interface Person { height: number; weight?: number; male?: boolean }
 
 /** Everything the result page and the exports need. Only ever kept in memory. */
 export interface Measurement { date: Date; person: Person; clothing: Clothing; uncertain: boolean; values: Values }

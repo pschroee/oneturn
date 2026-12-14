@@ -5,7 +5,7 @@
  * A taut tape measure follows exactly that convex hull. When a person turns once, the silhouette widths
  * therefore give the circumference without assuming a cross-section shape.
  */
-import { edges } from './outline'
+import { edges, viewOf } from './outline'
 
 export interface Point { x: number; y: number; z: number }
 export interface Frame {
@@ -20,7 +20,7 @@ export interface Frame {
  * What one frame of the turn says about the torso.
  * widths: one value per cm above the floor, NaN where an arm distorts the outline.
  * raw: also the distorted heights, cut off at the arm. Only used when nothing better exists.
- * edges: input for the neural network, only for exact front, back and side views.
+ * edges: input for the neural network, only for the views it knows.
  */
 export interface Profile { angle: number; widths: Float32Array; raw: Float32Array; edges: number[] | null }
 /** Lengths, heights and limb widths from one front view, in cm */
@@ -193,8 +193,7 @@ export function profileOf(f: Frame, bodyHeight: number): Profile | null {
     }
   }
   for (let i = 0; i < raw.length; i++) if (Number.isFinite(widths[i])) raw[i] = widths[i]
-  const folded = fold(angle)
-  return { angle, widths, raw, edges: folded < 12 || folded > 78 ? edges(f, scale, folded > 78 && angle < 0) : null }
+  return { angle, widths, raw, edges: viewOf(angle) < 0 ? null : edges(f, scale, angle < 0) }
 }
 
 /** Lengths and limbs from one front view, arms held away from the body, feet apart */
