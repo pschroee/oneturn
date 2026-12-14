@@ -13,8 +13,8 @@ const SHOULDERS_OUTSIDE = 3, UPPER_ARM_OUTSIDE = 1.5
 export const ELBOW_SHARE = 0.615
 /** Height of the navel as a share of body height, mean in ANSUR II */
 const NAVEL = 0.602
-/** The narrowest place lies this much above the navel, as a share of body height. Mean in BodyM. */
-const WAIST_ABOVE_NAVEL = 0.023
+/** The narrowest place lies this much above the navel, as a share of body height. Median of 1,457 men in NOMO-3d-4K. */
+const WAIST_ABOVE_NAVEL = 0.038
 /** Height of the 7th cervical vertebra as a share of body height, approximation */
 const NAPE = 0.855
 /** Distance from the hip landmark to the crotch as a share of body height */
@@ -117,15 +117,15 @@ export function estimate(profiles: Profile[], stances: Stance[], person: Person,
   // Not from the joints in the image: the tip of the elbow lies clearly below the centre of the joint
   set('shoulder_to_elbow', ELBOW_SHARE * armLength, 1.5, 'estimate')
 
-  // Waist height: learned for women. Otherwise the usual height, averaged with the visible one if the waist is clearly marked.
-  const navel = s('navel_height').cm, usualWaist = navel + WAIST_ABOVE_NAVEL * H
-  const marked = tight && t.hasWaist && t.waist.cm < 0.95 * t.belly ? good('waist_to_floor') : undefined
-  const waist = person.male === false ? e.waist_height.cm : marked === undefined ? usualWaist : (usualWaist + marked) / 2
-  set('waist_to_floor', waist, person.male === false ? Math.max(1, e.waist_height.error) : 2.5, source)
-  set('back_length', s('back_length').cm - (waist - navel), 2.5, 'estimate')
-  set('waist_to_hip', waist - s('hip_height').cm, 3, 'estimate')
-  set('waist_to_knee', waist - s('knee_height').cm, 2.5, 'estimate')
-  set('rise', waist - e.inseam.cm, 2.5, 'estimate')
+  // Waist height: learned for women. Many men have no clearly narrowest place, so what the camera sees there jumps between
+  // two measurements. The usual height is repeatable, but less certain.
+  const navel = s('navel_height').cm, women = person.male === false, doubt = women ? 2.5 : 4
+  const waist = women ? e.waist_height.cm : navel + WAIST_ABOVE_NAVEL * H
+  set('waist_to_floor', waist, women ? Math.max(1, e.waist_height.error) : doubt, women ? source : 'estimate')
+  set('back_length', s('back_length').cm - (waist - navel), doubt, 'estimate')
+  set('waist_to_hip', waist - s('hip_height').cm, Math.max(3, doubt), 'estimate')
+  set('waist_to_knee', waist - s('knee_height').cm, doubt, 'estimate')
+  set('rise', waist - e.inseam.cm, doubt, 'estimate')
 
   return {
     values, clothing, uncertain: tight && bad.size >= TOO_MANY,
