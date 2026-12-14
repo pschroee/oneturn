@@ -1,5 +1,7 @@
 /** Runs the trained edge network (training/train.py). A few convolutions on 2 × 4 × 120 values, fast enough without a library. */
 import type { Person } from './measurements'
+import binUrl from './network-data/edges.bin?url'
+import jsonUrl from './network-data/edges.json?url'
 import { ROWS } from './outline'
 
 type Target = 'bust' | 'waist' | 'belly' | 'hip' | 'thigh' | 'knee' | 'calf' | 'ankle' | 'upper_arm' | 'wrist' | 'underbust' | 'neck' | 'shoulder_width' | 'inseam' | 'waist_height'
@@ -52,9 +54,10 @@ export class Network {
     this.nets = spec.nets.map(net => Object.fromEntries(Object.entries(net).map(([name, [w, b]]) => [name, { w: read(w), b: read(b), shape: w.shape }])))
   }
   static async load() {
-    const [spec, data] = await Promise.all(['json', 'bin'].map(async type => {
-      const r = await fetch(new URL(`network/edges.${type}`, document.baseURI))
-      if (!r.ok) throw new Error(`edges.${type}: ${r.status}`)
+    // The build puts a hash into both names, so a browser never mixes files of different versions
+    const [spec, data] = await Promise.all([jsonUrl, binUrl].map(async url => {
+      const r = await fetch(new URL(url, document.baseURI))
+      if (!r.ok) throw new Error(`${url}: ${r.status}`)
       return r
     }))
     return new Network(await spec.json(), new Int16Array(await data.arrayBuffer()))

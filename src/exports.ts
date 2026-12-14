@@ -82,7 +82,7 @@ ${[t.exportIntro(formatDate(t, m.date), t.worn[m.clothing]), t.ai.head, ...(m.cl
 
 ${table(t.ai.table, present(m).map(k => {
   const v = m.values[k]!, [name, how] = t.measures[k]
-  return [name, `\`${k}\``, formatNumber(t, v.cm), v.error ? formatNumber(t, v.error) : '–', t.sources[v.source], how]
+  return [name, `\`${k}\``, formatNumber(t, v.cm), v.error ? formatNumber(t, v.error) : '–', t.sources[v.source], v.check === undefined ? how : `${how} **${t.check(formatNumber(t, v.check))}**`]
 }))}
 
 ## ${t.ai.useTitle}

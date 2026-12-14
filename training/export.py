@@ -7,8 +7,8 @@
   uv run training/export.py <combined.pt> <errors.json> [output-root]
 
 Writes below output-root (default: the current directory):
-  public/network/edges.json   layout, scales and constants
-  public/network/edges.bin    all weights as int16, little endian
+  src/network-data/edges.json   layout, scales and constants
+  src/network-data/edges.bin    all weights as int16, little endian
   tests/network-sample.json   an input and the PyTorch result, so the TypeScript test demands the same numbers
 
 Batch normalisation is folded into the convolutions. Every weight array is stored with its own scale: the value is
@@ -70,7 +70,7 @@ def main():
                 entry['scale'] = float(abs(weights[part]).max() / 32767)
                 quantised[part] = np.round(weights[part] / entry['scale'])
 
-    network_dir = root / 'public/network'
+    network_dir = root / 'src/network-data'
     network_dir.mkdir(parents=True, exist_ok=True)
     quantised.astype('<i2').tofile(network_dir / 'edges.bin')
     (network_dir / 'edges.json').write_text(json.dumps({

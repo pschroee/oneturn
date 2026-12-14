@@ -16,7 +16,7 @@ export function Results({ m, change, again, guide, reset }: Props) {
     if (key !== 'height') return change({ ...m, values: { ...m.values, [key]: { cm, source: 'tape', error: 1 } } })
     // Height is the scale: everything the camera measured grows with it
     const f = cm / m.values.height!.cm
-    const values: Values = Object.fromEntries(Object.entries(m.values).map(([k, v]) => [k, v.source === 'tape' ? v : { ...v, cm: Math.round(v.cm * f * 2) / 2 }]))
+    const values: Values = Object.fromEntries(Object.entries(m.values).map(([k, v]) => [k, v.source === 'tape' ? v : { ...v, cm: Math.round(v.cm * f * 2) / 2, check: v.check && Math.round(v.check * f * 2) / 2 }]))
     change({ ...m, person: { ...m.person, height: cm }, values: { ...values, height: { cm, source: 'entered' } } })
   }
   const copy = (text: string) => navigator.clipboard.writeText(text).then(() => setNote(t.copied), () => setNote(t.copyFailed))
@@ -35,6 +35,7 @@ export function Results({ m, change, again, guide, reset }: Props) {
           <span className="value">
             <input key={v.cm} inputMode="decimal" defaultValue={formatNumber(t, v.cm)} onBlur={e => correct(key, e.target.value)} aria-label={t.inCm(name)} />
             <small className={v.source}>{t.sources[v.source]}{v.error !== undefined && ` ±${formatNumber(t, v.error)}`}</small>
+            {v.check !== undefined && <small className="estimate">{t.check(formatNumber(t, v.check))}</small>}
           </span>
         </label>
       </li>

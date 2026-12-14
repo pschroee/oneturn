@@ -107,6 +107,7 @@ export function estimate(profiles: Profile[], stances: Stance[], person: Person,
     const other = visible && (k === 'waist' || k === 'belly' || k === 'hip') ? good(k) : undefined
     const gap = other === undefined ? 0 : Math.abs(other - e[k].cm)
     set(k, e[k].cm, Math.max(e[k].error, gap > DOUBT ? gap / 2 : 0), source)
+    if (gap > DOUBT) values[k]!.check = Math.round(other! * 2) / 2
   }
 
   // Lengths: joints in the image and the usual length for this stature are two independent sources

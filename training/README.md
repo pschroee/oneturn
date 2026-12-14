@@ -1,7 +1,7 @@
 # Training
 
 Python scripts that produce the files the browser app ships with: the silhouette network
-(`public/network/edges.json`, `edges.bin`, `tests/network-sample.json`), the avatar model (`src/avatar.json`)
+(`src/network-data/edges.json`, `edges.bin`, `tests/network-sample.json`), the avatar model (`src/avatar.json`)
 and the stature models (`src/stature.json`). Run every script from the repository root, for example
 `uv run training/train.py ...`. Each script declares its own dependencies (PEP 723), so `uv` is all you need.
 
@@ -36,7 +36,7 @@ Only the fits of the NOMO scans are on Zenodo, not the scans themselves.
 3. `train.py <bodym-dir> <work-dir> <nomo-dir> <epochs> <seeds>`: trains the network and writes
    `combined.pt` (the nets), `errors.json` and `nomo_errors.npy` into the work folder. It also caches the edges
    of the BodyM photos there (`*_edges.npz`).
-4. `export.py <work-dir>/combined.pt <work-dir>/errors.json [output-root]`: writes `public/network/edges.json`,
+4. `export.py <work-dir>/combined.pt <work-dir>/errors.json [output-root]`: writes `src/network-data/edges.json`,
    `edges.bin` and `tests/network-sample.json` below the output root (default: current folder).
 5. `stature.py <ansur-dir>`: writes `src/stature.json`.
 6. Avatar model, needs FashionCraft installed (set `FASHIONCRAFT_CLI` if the command line tool is not at its

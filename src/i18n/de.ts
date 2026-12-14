@@ -218,6 +218,8 @@ const de: Text = {
     ankle: ['Fesselumfang', 'An der schmalsten Stelle über dem Knöchel.'],
   },
 
+  check: cm => `Gegenprobe: ${cm} cm. Bitte nachmessen.`,
+
   worn: { tight: 'in Unterwäsche oder enger Kleidung', normal: 'in normaler Kleidung', loose: 'in weiter Kleidung' },
   exportTitle: 'Körpermaße',
   exportIntro: (date, worn) => `Gemessen am ${date} mit OneTurn (Kamera, eine Drehung), ${worn}.`,

@@ -21,7 +21,8 @@ export type Device = 'phone' | 'helper' | 'laptop'
 export type Clothing = 'tight' | 'normal' | 'loose'
 
 /** error: ± in cm. For two out of three people the true value lies within it. */
-export interface Value { cm: number; source: Source; error?: number }
+/** check: result of the independent geometric calculation, only given if it disagrees clearly */
+export interface Value { cm: number; source: Source; error?: number; check?: number }
 export type Values = Partial<Record<Key, Value>>
 
 export interface Person { height: number; weight: number; male?: boolean }

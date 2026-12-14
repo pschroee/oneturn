@@ -225,6 +225,8 @@ const en = {
     ankle: ['Ankle', 'Around the narrowest part above the ankle bone.'],
   } satisfies Record<Key, [string, string]> as Record<Key, [string, string]>,
 
+  check: (cm: string) => `Cross-check: ${cm} cm. Please measure by hand.`,
+
   // Exports
   worn: { tight: 'in underwear or tight clothing', normal: 'in normal clothing', loose: 'in loose clothing' } satisfies Record<Clothing, string> as Record<Clothing, string>,
   exportTitle: 'Body measurements',

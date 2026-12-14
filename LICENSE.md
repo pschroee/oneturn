@@ -4,7 +4,7 @@ OneTurn is free for **non-commercial use only**. Commercial use is not possible,
 
 - **Code:** PolyForm Noncommercial License 1.0.0, full text below.
   Required Notice: Copyright 2026 the OneTurn authors (https://github.com/pschroee/oneturn)
-- **Trained models** (`public/network/`, `src/stature.json`, `src/avatar.json`): Creative Commons Attribution-NonCommercial 4.0 International, https://creativecommons.org/licenses/by-nc/4.0/
+- **Trained models** (`src/network-data/`, `src/stature.json`, `src/avatar.json`): Creative Commons Attribution-NonCommercial 4.0 International, https://creativecommons.org/licenses/by-nc/4.0/
 - **Data and third-party software:** see [NOTICE.md](NOTICE.md)
 
 ---

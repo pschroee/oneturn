@@ -82,7 +82,7 @@ npm run build          # static files in dist/ for any web server with HTTPS
 | Folder | Content |
 |---|---|
 | `src/` | the app. `geometry.ts` and `estimate.ts` do the measuring, `i18n/` contains all texts |
-| `public/network/` | the trained network |
+| `src/network-data/` | the trained network |
 | `training/` | scripts to train everything again, see [training/README.md](training/README.md) |
 | `tests/` | unit tests and a test of the complete app with a fake camera |
 
