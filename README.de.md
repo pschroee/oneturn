@@ -44,7 +44,9 @@ Das ± in der App heißt: Bei zwei von drei Menschen liegt der echte Wert darin.
 | Bauch am Nabel | 2,0 | 1,8 | 3,4 | 3,0 |
 | Hüfte | 1,6 | 1,6 | 2,6 | 2,2 |
 
-Zum Vergleich: Wer Taille und Hüfte selbst mit dem Maßband misst, streut um 2 bis 3,5 cm, geschultes Personal um 1 bis 1,5 cm ([Studie](https://pmc.ncbi.nlm.nih.gov/articles/PMC10495406/)). Alle Versuche und der Plan stehen in [docs/accuracy.md](docs/accuracy.md) (englisch).
+**Andere Quelle:** An 10 echten Scans aus einem anderen Scanner war der Fehler größer, 3,8 cm an der Taille und 2,2 cm an der Hüfte. Die Ursachen sind bekannt, die nächste Version geht sie an.
+
+Zum Vergleich: Wer Taille und Hüfte selbst mit dem Maßband misst, streut je nach Studie um etwa 1 bis 3,5 cm, geschultes Personal um 0,5 bis 1,5 cm. Rohfehler, alle Versuche und der Plan stehen im [Arbeitsdokument](docs/accuracy.md) (englisch).
 
 **Noch nicht belegt:** Ein größerer Vergleich der fertigen App auf echten Handys mit dem Maßband fehlt. Vor dem Zuschneiden eng sitzender Teile also ein Probeteil nähen oder Brust, Taille und Hüfte nachmessen. Wer selbst vergleicht, darf die Abweichungen gern als Issue melden (ohne Bilder und persönliche Daten).
 

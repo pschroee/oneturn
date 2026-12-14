@@ -6,6 +6,7 @@ This repository contains no dataset, no photos and no measurements of individual
 |---|---|---|
 | [BodyM](https://adversarialbodysim.github.io/), Ruiz et al. 2022, [Human Body Measurement Estimation with Adversarial Augmentation](https://arxiv.org/abs/2210.05667) | silhouettes of photographed people | CC BY-NC 4.0 |
 | [NOMO-3d-4K](https://zenodo.org/records/5172083), Yan, Wirta and Kämäräinen 2020, Silhouette Body Measurement Benchmarks (ICPR 2020), scans collected by NOMO Technologies Ltd, Finland | fitted body shapes and garment measurements | see below |
+| [TEXEL BodyScan](https://github.com/m-krivov/Texel-BodyScan-Dataset), TEXEL LLC and Lomonosov Moscow State University | testing only, 10 people | CC BY-NC 4.0 |
 | [ANSUR II](https://ph.health.mil/topics/workplacehealth/ergo/Pages/Anthropometric-Database.aspx), US Army 2012 | lengths, head, offset from scan to tape measure | approved for public release |
 | [NHANES](https://www.cdc.gov/nchs/nhanes/), US CDC | offset from scan to tape measure | public domain |
 

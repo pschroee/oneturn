@@ -44,7 +44,9 @@ The ± in the app means: for two out of three people the true value lies within 
 | Waist at navel | 2.0 | 1.8 | 3.4 | 3.0 |
 | Hips | 1.6 | 1.6 | 2.6 | 2.2 |
 
-For comparison, repeated tape measurements scatter by 2 to 3.5 cm when people measure their own waist and hips, and by 1 to 1.5 cm with trained staff ([study](https://pmc.ncbi.nlm.nih.gov/articles/PMC10495406/)). All experiments and the plan are in [docs/accuracy.md](docs/accuracy.md).
+**Another source:** on 10 real scans from a different scanner the error was higher, 3.8 cm at the waist and 2.2 cm at the hips. The causes are known and the next version addresses them.
+
+For comparison, repeated measurements with a tape scatter by about 1 to 3.5 cm when people measure their own waist and hips, and by 0.5 to 1.5 cm with trained staff, depending on the study. Raw errors, all experiments and the plan are in the [working document](docs/accuracy.md).
 
 **What is not proven yet:** there is no larger comparison of the finished app on real phones with a tape measure. Before cutting a close-fitting garment, sew a test garment or check bust, waist and hips. If you compare your own values, an issue with the differences (no pictures, no personal data) is very welcome.
 
