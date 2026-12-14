@@ -208,7 +208,7 @@ const en = {
     arm_length: ['Arm length', 'On the outside from the shoulder bone over the slightly bent elbow to the wrist.'],
     inseam: ['Inseam', 'Inside of the leg from the crotch to the floor.'],
     underbust: ['Underbust', 'Horizontally directly below the bust.'],
-    neck: ['Neck', 'Around the middle of the neck. For a collar, check at the base of the neck.'],
+    neck: ['Neck', 'Around the base of the neck, where a close collar sits. The middle of the neck is about a tenth smaller.'],
     shoulder_width: ['Shoulder width', 'Across the back from shoulder bone to shoulder bone.'],
     back_length: ['Back waist length', 'From the prominent neck vertebra to the waist.'],
     waist_to_hip: ['Waist to hip', 'At the side from the waist to the fullest part of the hips.'],

@@ -9,6 +9,8 @@ import statureModel from './stature.json'
 export const ARM_OUTSIDE = 3
 /** The bones lie outside the centres of the joints. Approximations. */
 const SHOULDERS_OUTSIDE = 3, UPPER_ARM_OUTSIDE = 1.5
+/** Shoulder bone to the tip of the elbow as a share of arm length, median in ANSUR II, nearly the same for both sexes */
+export const ELBOW_SHARE = 0.615
 /** Height of the navel as a share of body height, mean in ANSUR II */
 const NAVEL = 0.602
 /** The narrowest place lies this much above the navel, as a share of body height. Mean in BodyM. */
@@ -111,8 +113,8 @@ export function estimate(profiles: Profile[], stances: Stance[], person: Person,
   const s = usual(person), arm = good('arm_length'), armLength = arm === undefined ? s('arm_length').cm : (arm + s('arm_length').cm) / 2
   set('head', s('head').cm, s('head').error, 'estimate')
   set('arm_length', armLength, s('arm_length').error, arm === undefined ? 'estimate' : 'camera')
-  const upper = good('shoulder_to_elbow'), usualUpper = 0.53 * armLength
-  set('shoulder_to_elbow', upper === undefined ? usualUpper : (upper + usualUpper) / 2, 2.5, 'estimate')
+  // Not from the joints in the image: the tip of the elbow lies clearly below the centre of the joint
+  set('shoulder_to_elbow', ELBOW_SHARE * armLength, 1.5, 'estimate')
 
   // Waist height: learned for women. Otherwise the usual height, averaged with the visible one if the waist is clearly marked.
   const navel = s('navel_height').cm, usualWaist = navel + WAIST_ABOVE_NAVEL * H

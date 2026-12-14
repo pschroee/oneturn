@@ -201,7 +201,7 @@ const de: Text = {
     arm_length: ['Armlänge', 'Außen vom Schulterknochen über den leicht gebeugten Ellenbogen bis zum Handgelenk.'],
     inseam: ['Schrittlänge', 'Innenbein vom Schritt bis zum Boden.'],
     underbust: ['Unterbrustumfang', 'Waagerecht direkt unter der Brust.'],
-    neck: ['Halsumfang', 'Um die Halsmitte. Für einen Kragen am Halsansatz nachmessen.'],
+    neck: ['Halsumfang', 'Um den Halsansatz, dort wo ein enger Kragen sitzt. In der Halsmitte ist es etwa ein Zehntel weniger.'],
     shoulder_width: ['Schulterbreite', 'Hinten von Schulterknochen zu Schulterknochen.'],
     back_length: ['Rückenlänge', 'Vom Nackenwirbel bis zur Taille.'],
     waist_to_hip: ['Taille bis Hüfte', 'Seitlich von der Taille bis zur stärksten Hüftstelle.'],

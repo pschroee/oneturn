@@ -1,6 +1,6 @@
 /** Works back from body measurements to the sliders of FashionCraft's avatar_maker. The model comes from training/avatar_fit.py. */
 import model from './avatar.json'
-import { ARM_OUTSIDE } from './estimate'
+import { ARM_OUTSIDE, ELBOW_SHARE } from './estimate'
 import type { Key, Measurement } from './measurements'
 
 /** tolerance: how closely a target has to be met, in cm */
@@ -9,6 +9,8 @@ type Targets = Record<string, { cm: number; tolerance: number }>
 const SHOULDER_JOINTS = 0.84
 /** Base of the neck → narrowest part of the neck, ratio of both measurements in ANSUR II */
 const NARROW_NECK = 0.9
+/** Distance between shoulder and elbow joint as a share of outer arm length */
+const ELBOW_JOINT_SHARE = 0.53
 const N = model.parameters.length, MUSCLE = 0.37
 
 const features = (x: number[]) => {
@@ -50,7 +52,7 @@ export function targets({ values: v, person }: Pick<Measurement, 'values' | 'per
   if (all.neck) all.neck.cm *= NARROW_NECK
   set('shoulder_joints', v.shoulder_width && v.shoulder_width.cm * SHOULDER_JOINTS, 1)
   if (v.arm_length) {
-    const arm = v.arm_length.cm - ARM_OUTSIDE, upper = v.shoulder_to_elbow?.cm ?? 0.53 * arm
+    const arm = v.arm_length.cm - ARM_OUTSIDE, upper = ((v.shoulder_to_elbow?.cm ?? ELBOW_SHARE * v.arm_length.cm) * ELBOW_JOINT_SHARE) / ELBOW_SHARE
     set('upper_arm_length', upper, 0.7)
     set('forearm_length', arm - upper, 0.7)
   }

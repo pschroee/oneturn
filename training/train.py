@@ -283,6 +283,10 @@ def main():
     photo_error['waist'] = photo_error['belly']
     stature_error = dict(zip(TARGETS, np.nanquantile(abs(nomo_stature[held_out] @ base - nomo_targets[held_out]),
                                                      .68, axis=0)))
+    # People measured by tape (ANSUR II) have thighs 2.5 to 3 cm larger at the same stature. Soldiers may simply have
+    # stronger legs, so the value is not corrected, but the stated precision has to cover the difference.
+    nomo_error['thigh'] = max(nomo_error['thigh'], 2.5)
+    stature_error['thigh'] = max(stature_error['thigh'], 2.5)
     errors = {'silhouette': {t: round(float(max(nomo_error[t], photo_error.get(t, 0))), 1) for t in TARGETS},
               'stature': {t: round(float(stature_error[t]), 1) for t in TARGETS}}
     (work_dir / 'errors.json').write_text(json.dumps(errors))
